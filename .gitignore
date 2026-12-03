@@ -1,0 +1,8 @@
+data/
+docs/
+runs/
+__pycache__/
+.ipynb_checkpoints/
+*.mp4
+!outputs/*.mp4
+.venv/
