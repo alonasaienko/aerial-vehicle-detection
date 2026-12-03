@@ -30,6 +30,34 @@ frame, so the detector is trained on native-resolution tiles rather than downsca
 
 ## Labels
 
+**Class.** One class, `vehicle` = car, bus, truck. Motorcycles are not labelled: there are
+almost none in the clips, too few for the detector to learn them. A motorcycle detected
+on the eval clips therefore counts as a false positive (negligible in practice).
+
+**Labelling rules.** Parked vehicles are labelled (from a drone they are targets too).
+A vehicle is labelled if at least ~30 % of it is visible (cut by the frame edge or hidden
+under a bridge). The same rules apply to train and eval.
+
+**Frames.** All clips are sampled at 10 fps for labelling, so that temporal checks
+(flicker, one-frame boxes) work between neighbouring frames. Training uses every 5th
+frame (2 fps); eval uses all 10 fps frames.
+
+**Auto-labelling.** `scripts/label_frames.py` runs a COCO-pretrained `yolo11x`
+(classes car / bus / truck → `vehicle`) on 640×640 tiles with 20 % overlap, shifts the
+boxes back to frame coordinates and merges tiles with NMS (IoU 0.5). Tiling is needed
+because far vehicles are only 5–14 px wide on the full frame and would disappear if the
+frame were downscaled to the model input. The confidence threshold is deliberately low
+(0.15): on a test frame of clip B, real moving cars scored only 0.37–0.49, so a usual 0.5
+threshold would have dropped them. False positives are cheaper to remove during review
+than misses are to find.
+
+**Second labeller (planned).** YOLO-World (open-vocabulary, prompts "car", "truck", "bus")
+on the same tiles. Boxes found by only one of the two labellers go to the review list.
+
+**Review (planned).** Suspicious boxes are collected automatically and reviewed first:
+disagreement between labellers, flicker, one-frame boxes, duplicates, low confidence,
+size outliers. Counts of added / removed / fixed boxes: TBD.
+
 ## Training
 
 ## Eval setup
@@ -58,3 +86,8 @@ frame, so the detector is trained on native-resolution tiles rather than downsca
 | 6 | README ≤ 4 pages, logs separate | |
 
 ## AI usage
+
+I used Claude (Anthropic) as a reviewer and tutor: discussing the plan, checking the
+distance formula and assumptions, reviewing my code and explaining mistakes.
+The box utilities in `scripts/boxes.py` (`iou`, `read_yolo`, `tile_starts`, `nms`) and
+the tiling loop in `scripts/label_frames.py` I wrote myself with hints; the measurement tool `scripts/measure_distance.py` were written by Claude.
