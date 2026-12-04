@@ -6,7 +6,7 @@ from pathlib import Path
 
 import cv2
 
-from boxes import match, read_yolo, track
+from boxes import drop_contained, match, read_yolo, track
 
 CROP = 160          
 COLS, ROWS = 8, 6   
@@ -26,9 +26,9 @@ for img_path in frame_paths:
     a = read_yolo(a_dir / (img_path.stem + ".txt"), img_w, img_h)
     b = read_yolo(b_dir / (img_path.stem + ".txt"), img_w, img_h)
     pairs, only_a, only_b = match(a, b)
-    frames.append([(*pa, "both") for pa, pb in pairs]
-                  + [(*x, "yolo11x") for x in only_a]
-                  + [(*x, "world") for x in only_b])
+    frames.append(drop_contained([(*pa, "both") for pa, pb in pairs]
+                                 + [(*x, "yolo11x") for x in only_a]
+                                 + [(*x, "world") for x in only_b]))
 
 ids = track(frames)
 (out_dir / "track_ids.json").write_text(

@@ -3,7 +3,7 @@ from pathlib import Path
 import cv2
 import csv
 
-from boxes import read_yolo, match, write_yolo
+from boxes import read_yolo, match, write_yolo, drop_contained
 
 clip = sys.argv[1]
 
@@ -29,7 +29,7 @@ for img_path in sorted(frames_dir.glob("*.jpg")):
 
     pairs, only_a, only_b = match(boxes_a, boxes_b)
 
-    merged = [a for a, b in pairs] + only_a + only_b
+    merged = drop_contained([a for a, b in pairs] + only_a + only_b)
     write_yolo(merged_dir / (name + ".txt"), merged, img_w, img_h)
 
     n_pairs += len(pairs)

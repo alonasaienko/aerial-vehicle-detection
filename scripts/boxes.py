@@ -146,6 +146,23 @@ def track(frames, max_rel=1.5, max_gap=3):
     return result
 
 
+def drop_contained(boxes, thr=0.8):
+    kept = []
+    for i, a in enumerate(boxes):
+        inside = False
+        for j, b in enumerate(boxes):
+            if j == i or square(b) <= square(a):
+                continue
+            w = min(a[2], b[2]) - max(a[0], b[0])
+            h = min(a[3], b[3]) - max(a[1], b[1])
+            if w > 0 and h > 0 and w * h >= thr * square(a):
+                inside = True
+                break
+        if not inside:
+            kept.append(a)
+    return kept
+
+
 class TestBoxes(unittest.TestCase):
     def test_iou(self):
         self.assertEqual(iou((0, 0, 10, 10), (0, 0, 10, 10)), 1.0)          
@@ -211,3 +228,10 @@ class TestBoxes(unittest.TestCase):
         frames = [[car], [car_moved, other], [other], [], [], [other]]
         self.assertEqual(track(frames), [[0], [0, 1], [1], [], [], [1]])
         self.assertEqual(track([[other], [], [], [], [other]]), [[0], [], [], [], [1]])
+
+    def test_drop_contained(self):
+        car = (0, 0, 100, 200, 0.6)
+        half = (50, 0, 100, 200, 0.9)        
+        other = (90, 150, 140, 260, 0.5)     
+        self.assertEqual(drop_contained([half, car, other]), [car, other])
+        self.assertEqual(drop_contained([]), [])
