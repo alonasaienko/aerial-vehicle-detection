@@ -1,0 +1,40 @@
+{
+  "threshold": 0.35,
+  "iou_thr": 0.3,
+  "eval_frames": 485,
+  "eval_minutes": 0.81,
+  "bands": {
+    "0–200 m": {
+      "gt_boxes": 14240,
+      "detection_rate": 0.813061797752809,
+      "precision": 0.7971084337349398,
+      "false_alarms_per_min": 364.5773195876289,
+      "fp_per_minute_of_video": 3645.773195876289,
+      "time_to_first_detection_s_mean": 0.046656176239181744,
+      "time_to_first_detection_s_median": 0.0,
+      "time_to_first_detection_s_mean_per_clip": {
+        "eval": 0.05531914893617022,
+        "eval_far": 0.0463235294117647
+      },
+      "vehicles_detected": 1271,
+      "vehicles_never_detected": 188,
+      "mAP50": 0.7750349349848191
+    },
+    "200–400 m": {
+      "gt_boxes": 4275,
+      "detection_rate": 0.3012865497076023,
+      "precision": 0.5908256880733945,
+      "false_alarms_per_min": 110.35051546391753,
+      "fp_per_minute_of_video": 1103.5051546391753,
+      "time_to_first_detection_s_mean": 0.1590909090909091,
+      "time_to_first_detection_s_median": 0.0,
+      "time_to_first_detection_s_mean_per_clip": {
+        "eval": null,
+        "eval_far": 0.1590909090909091
+      },
+      "vehicles_detected": 462,
+      "vehicles_never_detected": 567,
+      "mAP50": 0.3185247677997148
+    }
+  }
+}
