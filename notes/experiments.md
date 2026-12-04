@@ -12,3 +12,14 @@
 
 Distance method: `scripts/measure_distance.py`, d = 1.8 m · f_px / width_px, f_px = (image width / 2) / tan(35°) (HFOV 70° assumed).
 Measurement error: ±1 px click error ≈ ±10–20 % at 5–10 px.
+
+## Labelling
+
+| date | what | result | decision |
+|---|---|---|---|
+| 2026-12-03 | yolo11x (COCO, car/bus/truck), 640 tiles, overlap 0.2, NMS 0.5, conf 0.15 — test frame B/0050 | 7 boxes; real moving cars only 0.37–0.49 conf | Keep conf 0.15 for labelling: a 0.5 threshold would drop real cars |
+| 2026-12-03 | yolo11x on all clips at 10 fps | 1404 frames labelled | — |
+| 2026-12-03 | YOLO-World (yolov8x-worldv2, prompts car/truck/bus), same tiling — clip B | 6149 boxes vs 3479 for yolo11x (19.6 vs 11.1 per frame) | Check visually |
+| 2026-12-03 | Visual comparison, frame B/0050 (yolo11x red, World green) | Both: 2 moving + 2 parked cars, far car, rooftop object (both wrong). Only World: +1 far car (0.33), 3 false positives (flower bed / tree shadow, pole, bush; conf 0.33–0.37). Only yolo11x: parked car (0.27) | Neither labeller is enough alone → merge both and review the disagreements. Raising World's threshold would also drop its far car (0.33) |
+| 2026-12-04 | `match` (greedy, IoU ≥ 0.3), frame B/0050 | 6 pairs / 1 only yolo11x / 4 only World | Matches the visual check |
+| 2026-12-04 | `match` over all frames of B | 2665 pairs / 814 only yolo11x / 3484 only World, agreement 38.3 % | ~4300 disagreeing boxes — too many to review one by one. Static false positives repeat on every frame → link boxes across frames into objects and review per object |
